@@ -1,0 +1,9 @@
+# crontab for www-data:  sudo crontab -u www-data -e
+# (if the server time zone is not Asia/Taipei, convert the hours)
+
+# 08:00 daily: check expiries; whether mail is actually sent depends on the
+# "mail day" setting on the web page (default: 1st of each month)
+0 8 * * * cd /opt/kingza-inspection/app && ../venv/bin/python manage.py send_reminders >> data/remind.log 2>&1
+
+# 02:30 daily: online SQLite backup to data/backup/ (keeps 30)
+30 2 * * * cd /opt/kingza-inspection/app && ../venv/bin/python manage.py backup_db >> data/backup.log 2>&1

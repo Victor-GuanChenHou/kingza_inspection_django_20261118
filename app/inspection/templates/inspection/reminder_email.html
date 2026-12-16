@@ -1,0 +1,29 @@
+<div style="font-family:'Microsoft JhengHei',sans-serif;color:#222">
+{% if is_test %}<p style="color:#888">（這是一封測試信）</p>{% endif %}
+<p>以下檢驗報告已過期或將於 {{ days }} 天內到期，請採購／品管協助向供應商索取更新報告。</p>
+
+{% if expired %}
+<h3 style="margin:18px 0 6px">已過期（{{ expired|length }}）</h3>
+{% include "inspection/_reminder_table.html" with rows=expired %}
+{% endif %}
+
+{% if soon %}
+<h3 style="margin:18px 0 6px">{{ days }} 天內到期（{{ soon|length }}）</h3>
+{% include "inspection/_reminder_table.html" with rows=soon %}
+{% endif %}
+
+{% if not expired and not soon %}<p>目前沒有即將到期的報告。</p>{% endif %}
+
+{% if gaps.total %}
+<h3 style="margin:22px 0 6px">資料缺漏（{{ gaps.total }}）</h3>
+<p style="margin:0 0 6px;font-size:13px">尚無任何報告 <b>{{ gaps.missing }}</b> 筆、有報告但沒有附件檔 <b>{{ gaps.nofile }}</b> 筆。以下依供應商統計（前 {{ gap_suppliers|length }} 家）：</p>
+<table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;border-color:#ddd;font-size:13px">
+<tr style="background:#f5f5f5"><th>廠編</th><th>供應商</th><th>尚無報告</th><th>缺附件</th></tr>
+{% for s in gap_suppliers %}<tr><td>{{ s.code }}</td><td>{{ s.supplier }}</td><td align="right">{{ s.missing|default:"" }}</td><td align="right">{{ s.nofile|default:"" }}</td></tr>
+{% endfor %}</table>
+{% if gap_rest %}<p style="font-size:12px;color:#888">另有 {{ gap_rest }} 家供應商，請到網站點「尚無報告」「缺附件」查看完整清單。</p>{% endif %}
+{% endif %}
+
+{% if site_url %}<p><a href="{{ site_url }}">開啟檢驗報告管理系統</a></p>{% endif %}
+<p style="color:#888;font-size:12px;margin-top:20px">此信由檢驗報告管理系統自動寄出（{{ today }}）。</p>
+</div>

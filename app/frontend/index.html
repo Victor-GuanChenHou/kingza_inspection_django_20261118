@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>檢驗報告管理</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232563eb'/><path d='M9 17l5 5 9-11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --text:#1c2230; --muted:#6b7385; --line:#e3e6eb; --hover:#f0f3f8;
+  --brand:#2563eb; --brand-ink:#fff;
+  --red:#c62828; --red-bg:#fdecec; --orange:#c25e00; --orange-bg:#fff2e0;
+  --green:#1e7b3c; --green-bg:#e7f5ec; --gray:#6b7385; --gray-bg:#eef0f3;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151b; --panel:#1b1f27; --text:#e6e9ef; --muted:#9aa3b2; --line:#2c323d; --hover:#232935;
+    --brand:#5b8cff; --brand-ink:#0b1020;
+    --red:#ff7b7b; --red-bg:#3a1d20; --orange:#ffb35c; --orange-bg:#3a2a14;
+    --green:#5fd38a; --green-bg:#173323; --gray:#9aa3b2; --gray-bg:#262b35;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151b; --panel:#1b1f27; --text:#e6e9ef; --muted:#9aa3b2; --line:#2c323d; --hover:#232935;
+  --brand:#5b8cff; --brand-ink:#0b1020;
+  --red:#ff7b7b; --red-bg:#3a1d20; --orange:#ffb35c; --orange-bg:#3a2a14;
+  --green:#5fd38a; --green-bg:#173323; --gray:#9aa3b2; --gray-bg:#262b35;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px}
+button:hover{background:var(--hover)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--red)}
+button.link{border:none;background:none;padding:2px 4px;color:var(--brand)}
+button:disabled{opacity:.5;cursor:default}
+.hidden{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:0 16px}
+
+/* 登入 */
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+#login form{background:var(--panel);padding:32px 28px;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);width:100%;max-width:360px;display:grid;gap:14px}
+#login h1{margin:0;font-size:22px}
+#login p{margin:0;color:var(--muted)}
+.err{color:var(--red);min-height:1.5em}
+
+/* 頁首 */
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 auto 0 0;white-space:nowrap}
+.role{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--gray-bg);color:var(--muted)}
+#userName{width:110px}
+
+/* 統計卡 */
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;box-shadow:var(--shadow);display:block;width:100%}
+.stat .n{font-size:26px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--muted);font-size:13px}
+.stat.active{outline:2px solid var(--brand)}
+.stat.expired .n{color:var(--red)} .stat.soon .n{color:var(--orange)} .stat.ok .n{color:var(--green)} .stat.none .n{color:var(--gray)}
+.stat.nofile .n{color:var(--orange)} .stat.missing .n{color:var(--red)}
+.alert{background:var(--red-bg);color:var(--red);border-radius:10px;padding:10px 14px;margin-top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.alert b{font-weight:700}
+
+/* 篩選 */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.filters input[type=search]{flex:1 1 220px}
+.filters label{display:flex;align-items:center;gap:6px;color:var(--muted);white-space:nowrap}
+.count{color:var(--muted);margin:0 0 8px 2px}
+
+/* 表格 */
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel);position:sticky;top:0;cursor:pointer;user-select:none;white-space:nowrap}
+th.sorted::after{content:" ▲"} th.sorted.desc::after{content:" ▼"}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--hover)}
+td.code{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-expired{background:var(--red-bg);color:var(--red)} .b-soon{background:var(--orange-bg);color:var(--orange)}
+.b-ok{background:var(--green-bg);color:var(--green)} .b-none{background:var(--gray-bg);color:var(--gray)}
+.b-nofile{background:var(--orange-bg);color:var(--orange)} .b-missing{background:var(--red-bg);color:var(--red)}
+.muted{color:var(--muted)}
+.archived td{opacity:.55}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.more{display:block;margin:12px auto}
+
+/* 對話框 */
+dialog{border:none;border-radius:14px;padding:0;background:var(--panel);color:var(--text);width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dlg-head h2{margin:0;font-size:17px;flex:1}
+.dlg-body{padding:16px 20px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+.grid label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.grid label.span2{grid-column:span 2} .grid label.span3{grid-column:1/-1}
+.grid input,.grid select,.grid textarea{width:100%;color:var(--text);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sec{margin:20px 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+.sec span{flex:1}
+.report{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.report.current{border-color:var(--brand)}
+.report .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.report .top .t{font-weight:600;flex:1;min-width:150px}
+.report .meta{color:var(--muted);font-size:13px;margin:4px 0}
+.files{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.file{display:flex;align-items:center;gap:6px;font-size:13px}
+.file a{color:var(--brand);text-decoration:none;word-break:break-all}
+.file a:hover{text-decoration:underline}
+.fbtn{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;color:var(--brand);background:var(--panel);text-decoration:none;white-space:nowrap;cursor:pointer;line-height:1.5}
+.fbtn:hover{background:var(--hover);text-decoration:none}
+.fbtn.solid{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+td.c-files{white-space:nowrap}
+td.c-files .fbtn+.fbtn{margin-left:4px}
+.fm-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fm-item .nm{flex:1;min-width:180px;word-break:break-all}
+.fm-rep{font-size:12px;color:var(--muted);margin-top:12px}
+input.auto,select.auto{background:var(--orange-bg);border-color:var(--orange)}
+.readbox{font-size:13px;line-height:1.7;background:var(--hover);border-radius:10px;padding:10px 12px;margin:10px 0}
+.pick{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.pick.on{border-color:var(--brand);outline:1px solid var(--brand)}
+.pick input{width:auto;margin:0}
+.pick .nm{flex:1;min-width:0;font-size:14px}
+.pick .nm .muted{font-size:12px}
+#upItems{max-height:300px;overflow:auto}
+.step{font-weight:600;margin:16px 0 8px}
+.dupbox{background:var(--red-bg);color:var(--red);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.8}
+.dupbox .link{color:var(--red);text-decoration:underline;padding:0}
+.dupbox label{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--text);font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--brand);background:var(--hover)}
+.newreport{background:var(--hover);border-radius:10px;padding:14px;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:100;max-width:calc(100vw - 32px)}
+.log{font-size:12px;color:var(--muted);max-height:160px;overflow:auto;margin-top:8px}
+/* 分頁：食材檢驗／其他文件 */
+.tabs{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+.tab{border-radius:99px;padding:6px 14px;font-weight:600}
+.tab.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.tab .c{font-weight:400;opacity:.8;margin-left:4px}
+/* 檢驗項目標籤 */
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--gray-bg);color:var(--muted);margin:1px 3px 1px 0;white-space:nowrap}
+td.c-items{max-width:220px}
+/* 勾選批次操作 */
+th.c-chk,td.c-chk{width:34px;text-align:center;cursor:default}
+td.c-chk input,th.c-chk input{width:16px;height:16px;margin:0;cursor:pointer}
+.bulk{position:sticky;top:58px;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--brand);border-radius:12px;padding:8px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.bulk b{color:var(--brand)}
+#mvList{max-height:320px;overflow:auto;margin-top:8px}
+/* 物料類別 */
+td.c-mat{white-space:nowrap}
+.mat{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;background:var(--hover);border:1px solid var(--line)}
+.mrow{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}
+.mrow input{flex:1}
+.mrow .n{font-size:12px;color:var(--muted);width:72px;text-align:right;white-space:nowrap}
+.mrow button{padding:4px 8px}
+#matList{max-height:calc(100vh - 330px);overflow:auto}
+/* 編輯紀錄 */
+.audit{font-size:13px}
+.au{display:grid;grid-template-columns:128px 84px 78px 1fr;gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.au .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.au .u{font-weight:600;word-break:break-all}
+.au .a{font-size:12px}
+.au .d{word-break:break-all}
+.au .d .link{padding:0;font-weight:600}
+#auList{max-height:calc(100vh - 230px);overflow:auto}
+#userName.need{outline:2px solid var(--red)}
+@media (max-width:640px){ .au{grid-template-columns:1fr 1fr} .au .d{grid-column:1/-1} }
+
+@media (max-width:1100px){ .stats{grid-template-columns:repeat(4,1fr)} }
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:1fr 1fr}
+  .grid label.span2{grid-column:1/-1}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+  td{border:none;padding:0}
+  td.c-name{font-weight:600;grid-column:1} td.c-status{grid-column:2;grid-row:1;text-align:right}
+  td.c-code,td.c-spec,td.c-test,td.c-chk{display:none}
+  td.c-items{grid-column:1/-1;max-width:none}
+  td.c-files{grid-column:1/-1;margin-top:4px;text-align:left}
+  td.c-supplier,td.c-expiry{color:var(--muted);font-size:13px}
+  td.c-mat{grid-column:1/-1}
+  td.c-expiry{grid-column:2;text-align:right}
+}
+@media (max-width:520px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  header h1{font-size:16px}
+  #userName{width:90px}
+}
+</style>
+</head>
+<body>
+
+<!-- 登入 -->
+<section id="login" class="hidden">
+  <form id="loginForm">
+    <h1>檢驗報告管理</h1>
+    <p>採購／品管檢驗報告查詢與到期提醒</p>
+    <input id="loginUser" class="hidden" placeholder="帳號" autocomplete="username">
+    <input type="password" id="pw" placeholder="請輸入密碼" autocomplete="current-password" required autofocus>
+    <button class="primary" type="submit">登入</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- 主畫面 -->
+<section id="app" class="hidden">
+  <header><div class="wrap">
+    <h1>檢驗報告管理</h1>
+    <span class="role" id="roleTag"></span>
+    <input id="userName" placeholder="你的名字" title="更新紀錄會顯示這個名字">
+    <button class="primary edit-only" id="btnUpload">⬆ 上傳報告</button>
+    <button class="edit-only" id="btnAddItem">＋ 新增品項</button>
+    <button id="btnExport">匯出 CSV</button>
+    <button class="edit-only" id="btnAudit">編輯紀錄</button>
+    <button class="edit-only" id="btnSettings">設定</button>
+    <button id="btnLogout">登出</button>
+  </div></header>
+
+  <main class="wrap">
+    <div class="alert hidden" id="alertBar"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="filters">
+      <input type="search" id="q" placeholder="搜尋品名、品號、規格、備註…">
+      <input type="search" id="fSupplier" list="dlSupFilter" placeholder="供應商（可打字）" autocomplete="off" style="width:170px" title="打供應商名稱或廠編，例如「全」或「K017」，也可從清單選">
+      <datalist id="dlSupFilter"></datalist>
+      <input type="search" id="fTestItem" list="dlItemFilter" placeholder="檢驗項目（可打字）" autocomplete="off" style="width:170px" title="打檢驗項目，例如「農藥」「微生物」，也可從清單選">
+      <datalist id="dlItemFilter"></datalist>
+      <select id="fMaterial" title="物料類別"><option value="">全部物料類別</option></select>
+      <button class="link edit-only" id="btnMaterials" title="新增、改名、刪除物料類別">管理類別</button>
+      <select id="fType" title="文件類型"><option value="">全部文件類型</option></select>
+      <select id="fCategory"><option value="">全部分類</option></select>
+      <label>到期日 <input type="date" id="fFrom"> ～ <input type="date" id="fTo"></label>
+      <label><input type="checkbox" id="fArchived"> 含停用</label>
+      <button id="btnClear">清除條件</button>
+    </div>
+    <div class="count" id="count"></div>
+    <div class="bulk hidden" id="bulkBar">
+      已選 <b id="selN">0</b> 筆
+      <select id="bMaterial" title="把勾選的品項設成同一個物料類別"><option value="">設定物料類別…</option></select>
+      <button id="bArchive">停用（隱藏）</button>
+      <button id="bUnarchive">恢復啟用</button>
+      <button id="bToOther">移到「其他文件」</button>
+      <button id="bToMain">移回食材／原料</button>
+      <button class="link" id="bClear">取消選取</button>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr>
+          <th class="c-chk edit-only"><input type="checkbox" id="chkAll" title="全選目前顯示的品項"></th>
+          <th data-k="status">狀態</th>
+          <th data-k="code">品號</th>
+          <th data-k="name">品名</th>
+          <th data-k="material">物料類別</th>
+          <th data-k="spec">規格</th>
+          <th data-k="supplier">供應商</th>
+          <th data-k="test_items_all">檢驗項目</th>
+          <th data-k="test_date">檢驗日期</th>
+          <th data-k="expiry_date">到期日</th>
+          <th data-k="file_count">附件</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty hidden" id="empty">沒有符合條件的品項</div>
+    </div>
+    <button class="more hidden" id="btnMore">顯示更多</button>
+    <p class="muted" style="font-size:12px;margin:16px 0 32px">狀態依各品項「到期日最晚」的那份報告判斷；那份報告沒有附件檔時顯示「缺附件」；SDS 不設到期日；停用品項與「其他文件」不列入到期提醒。</p>
+  </main>
+</section>
+
+<!-- 品項明細 -->
+<dialog id="dlgItem">
+  <div class="dlg-head">
+    <h2 id="itemTitle">品項</h2>
+    <button class="danger edit-only" id="btnDelItem">刪除品項</button>
+    <button id="btnCloseItem">關閉</button>
+  </div>
+  <div class="dlg-body">
+    <form id="itemForm" class="grid">
+      <label class="span2">品名 *<input name="name" required></label>
+      <label>品號<input name="code"></label>
+      <label>供應商<input name="supplier" list="dlSupplier"></label>
+      <label>廠編<input name="supplier_code"></label>
+      <label>規格<input name="spec"></label>
+      <label>物料類別<select name="material" id="itemMaterial"></select></label>
+      <label>分類<select name="category" id="itemCategory"></select></label>
+      <label class="span2">備註<input name="note"></label>
+      <label class="span3 row" style="display:flex;color:var(--text);font-size:14px"><input type="checkbox" name="archived" style="width:auto"> 停用此品項（不再提醒）</label>
+      <div class="span3 row edit-only" style="grid-column:1/-1"><button class="primary" type="submit" id="btnSaveItem">儲存品項資料</button></div>
+    </form>
+
+    <div id="reportsSec">
+      <div class="sec"><span>檢驗報告 / 文件</span><button class="primary edit-only" id="btnNewReport">＋ 上傳新報告</button></div>
+      <div id="newReportBox"></div>
+      <div id="reportList"></div>
+    </div>
+    <div id="itemAuditSec" class="edit-only">
+      <div class="sec"><span>此品項的編輯紀錄</span></div>
+      <div id="itemAudit" class="audit"></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 設定 -->
+<dialog id="dlgSettings">
+  <div class="dlg-head"><h2>到期提醒設定</h2><button id="btnCloseSettings">關閉</button></div>
+  <div class="dlg-body">
+    <form id="settingsForm" class="grid">
+      <label class="span3">收件人 Email（多個用逗號分隔）<input name="mail_to" placeholder="purchase@kingza.com.tw, qc@kingza.com.tw"></label>
+      <label>到期前幾天提醒<input name="remind_days" type="number" min="1" max="365"></label>
+      <label>新報告預設有效月數<input name="default_valid_months" type="number" min="1" max="60"></label>
+      <label>寄信日（台灣早上 8 點）
+        <select name="mail_weekday">
+          <option value="m">每月 1 日</option><option value="*">每天</option><option value="1">每週一</option><option value="2">每週二</option>
+          <option value="3">每週三</option><option value="4">每週四</option><option value="5">每週五</option>
+        </select></label>
+      <label class="span3 row" style="display:flex;color:var(--text);font-size:14px"><input type="checkbox" name="mail_enabled" style="width:auto"> 啟用自動寄信</label>
+      <div class="span3 row" style="grid-column:1/-1">
+        <button class="primary" type="submit">儲存設定</button>
+        <button type="button" id="btnTestMail">立即寄一封提醒信</button>
+        <span class="muted" id="mailStatus"></span>
+      </div>
+    </form>
+    <div class="sec"><span>寄信紀錄</span></div>
+    <div class="log" id="mailLog"></div>
+  </div>
+</dialog>
+
+<!-- 上傳報告 -->
+<dialog id="dlgUpload">
+  <div class="dlg-head"><h2>上傳檢驗報告</h2><button id="upClose">關閉</button></div>
+  <div class="dlg-body">
+    <div class="step">① 選擇檔案（同一份報告的檔案一起放）</div>
+    <div class="drop" id="upDrop">把 PDF／圖片拖到這裡，或點此選擇檔案<br><span style="font-size:12px">電子 PDF 會自動讀出報告日期、報告編號、檢驗單位，並建議對應品項</span>
+      <input type="file" id="upInput" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx"></div>
+    <div class="files" id="upList"></div>
+    <div style="margin-top:6px"><button type="button" class="link" id="upManual">不上傳檔案，直接手動填寫 →</button></div>
+    <form id="upForm" class="hidden-when-empty">
+      <div id="upStep2" class="hidden">
+        <div class="readbox" id="upRead"></div>
+        <div id="upDup"></div>
+        <div class="step">② 這份報告屬於哪個品項？</div>
+        <input id="upSearch" placeholder="搜尋品名、品號、供應商…" style="width:100%;margin-bottom:8px" autocomplete="off">
+        <div class="muted" id="upItemsHint" style="font-size:12px;margin-bottom:6px"></div>
+        <div id="upItems"></div>
+        <div class="grid hidden" id="upNew" style="margin:8px 0">
+          <label class="span2">新品項名稱 *<input name="new_name"></label>
+          <label>供應商<input name="new_supplier" list="dlSupplier"></label>
+          <label>物料類別<select name="new_material" id="upMaterial"></select></label>
+        </div>
+        <div class="step">③ 確認報告資料</div>
+        <div class="grid">
+          <label>文件類型<input name="report_type" list="dlType" value="檢驗報告"></label>
+          <label class="span2">文件名稱<input name="title" placeholder="例：114 年第二季農藥殘留檢驗"></label>
+          <label class="span3">檢驗項目（多個用「、」分隔，篩選用）<input name="test_items" list="dlTestItems" placeholder="例：農藥殘留、重金屬"></label>
+          <label>檢驗（報告）日期<input name="test_date" type="date"></label>
+          <label>到期日 <span class="sdsHint muted"></span><input name="expiry_date" type="date"></label>
+          <label>檢驗單位<input name="lab"></label>
+          <label class="span3">備註<input name="note"></label>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="primary" type="submit" id="upSave">儲存報告</button></div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- 附件清單 -->
+<dialog id="dlgFiles" style="width:min(640px,calc(100vw - 24px))">
+  <div class="dlg-head"><h2 id="fmTitle">附件</h2><button id="fmClose">關閉</button></div>
+  <div class="dlg-body">
+    <div class="row"><button class="primary" id="fmAll">全部下載</button><button id="fmDetail">看品項明細</button></div>
+    <div id="fmBody"></div>
+  </div>
+</dialog>
+
+<!-- 編輯紀錄 -->
+<dialog id="dlgAudit" style="width:min(1000px,calc(100vw - 24px))">
+  <div class="dlg-head"><h2>編輯紀錄</h2><button id="auClose">關閉</button></div>
+  <div class="dlg-body">
+    <div class="row" style="margin-bottom:10px">
+      <input type="search" id="auSearch" placeholder="搜尋人員、品項、內容…" style="flex:1 1 220px">
+      <select id="auAction"><option value="">全部動作</option></select>
+      <button id="auExport">匯出 CSV</button>
+    </div>
+    <div class="muted" id="auCount" style="font-size:12px;margin-bottom:6px"></div>
+    <div id="auList" class="audit"></div>
+  </div>
+</dialog>
+
+<!-- 報告移到其他品項 -->
+<dialog id="dlgMove" style="width:min(560px,calc(100vw - 24px))">
+  <div class="dlg-head"><h2 id="mvTitle">移到其他品項</h2><button id="mvClose">關閉</button></div>
+  <div class="dlg-body">
+    <p class="muted" style="margin:0 0 8px;font-size:13px">選擇這份報告（含附件）要歸到哪個品項。</p>
+    <input id="mvSearch" placeholder="搜尋品名、品號、供應商…" style="width:100%" autocomplete="off">
+    <div id="mvList"></div>
+  </div>
+</dialog>
+
+<!-- 物料類別清單維護 -->
+<dialog id="dlgMat" style="width:min(560px,calc(100vw - 24px))">
+  <div class="dlg-head"><h2>物料類別</h2><button id="matClose">關閉</button></div>
+  <div class="dlg-body">
+    <p class="muted" style="margin:0 0 10px;font-size:13px">可自行新增、改名、刪除、調整順序，按「儲存」才會生效。<br>改名：已設定的品項會跟著改；刪除：使用中的品項會變成「未填」。</p>
+    <div id="matList"></div>
+    <div class="row" style="margin:10px 0"><input id="matNew" placeholder="新類別名稱，例如：鴨肉" maxlength="20" style="flex:1"><button type="button" id="matAdd">＋ 新增</button></div>
+    <div class="row"><button class="primary" id="matSave">儲存</button><span class="muted" id="matMsg" style="font-size:13px"></span></div>
+  </div>
+</dialog>
+
+<datalist id="dlSupplier"></datalist>
+<datalist id="dlTestItems"></datalist>
+<datalist id="dlCategory"></datalist>
+<datalist id="dlType"><option>檢驗報告</option><option>進口文件</option><option>COA</option><option>SDS</option><option>聲明書／切結書</option><option>證照／登記證</option><option>其他</option></datalist>
+
+<script src="report-parser.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try{return localStorage.getItem(k)}catch{return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch{} } };
+
+let ROLE = null, TODAY = null, SETTINGS = {}, ITEMS = [];
+// 內網 Django 版用個人帳號登入（ACCOUNTS = true）；Cloudflare 版用共用密碼
+let ACCOUNTS = false, ME_NAME = '';
+let statusFilter = '', sortKey = 'expiry_date', sortDesc = false, shown = 200;
+let currentItem = null;
+const OTHER = '其他文件';                 // 非檢驗文件（門市備查）分類
+let tab = store.get('tab') === 'other' ? 'other' : 'main';
+const selected = new Set();
+const splitTags = s => [...new Set(String(s || '').split(/[、,，;；]+/).map(x => x.trim()).filter(Boolean))];
+const isSDS = t => /SDS/i.test(t || '');
+// 物料類別：清單存在設定 material_types（JSON 陣列），採購可在「管理類別」自行維護
+let MATERIALS = [];
+const NO_MAT = '__none';
+function loadMaterials() {
+  try { const a = JSON.parse(SETTINGS.material_types || '[]'); MATERIALS = Array.isArray(a) ? a.map(String) : []; } catch { MATERIALS = []; }
+}
+function matSelect(sel, cur, first = '（未填）') {
+  const list = [...MATERIALS]; if (cur && !list.includes(cur)) list.push(cur);
+  sel.innerHTML = `<option value="">${first}</option>` + list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  sel.value = cur || '';
+}
+
+/* ---------- API ---------- */
+async function api(path, opt = {}) {
+  // 編輯動作一定要有名字，編輯紀錄才知道是誰改的
+  const write = opt.method && opt.method !== 'GET' && !/login|logout|files\/check/.test(path);
+  if (write && ROLE === 'edit' && !ME_NAME && !$('#userName').value.trim()) {
+    const n = (prompt('請輸入你的名字（會記在編輯紀錄裡，之後不用再輸入）') || '').trim().slice(0, 30);
+    if (!n) { $('#userName').classList.add('need'); throw new Error('請先在右上角填「你的名字」再編輯'); }
+    $('#userName').value = n; store.set('userName', n); $('#userName').classList.remove('need');
+  }
+  const headers = { 'X-User-Name': encodeURIComponent($('#userName').value.trim()), ...(opt.headers || {}) };
+  // Django 版的防偽造請求（CSRF）檢查：把 cookie 裡的 token 放進標頭
+  const csrf = (document.cookie.match(/(?:^|;\s*)inspection_csrftoken=([^;]+)/) || [])[1];
+  if (csrf) headers['X-CSRFToken'] = csrf;
+  if (opt.json !== undefined) { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(opt.json); }
+  const r = await fetch(path, { ...opt, headers, credentials: 'same-origin' });
+  if (r.status === 401 && !path.endsWith('login')) { showLogin(); throw new Error('請重新登入'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('錯誤 ' + r.status));
+  return data;
+}
+function toast(msg, ms = 2600) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  // 對話框在最上層，提示要放進開著的對話框裡才看得到
+  const dlgs = [...document.querySelectorAll('dialog[open]')];
+  (dlgs[dlgs.length - 1] || document.body).appendChild(t); setTimeout(() => t.remove(), ms);
+}
+
+/* ---------- 日期 ---------- */
+const diffDays = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+function addMonths(d, n) {
+  const t = new Date(d + 'T00:00:00Z'), day = t.getUTCDate();
+  t.setUTCDate(1); t.setUTCMonth(t.getUTCMonth() + n);
+  const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(day, last));
+  return t.toISOString().slice(0, 10);
+}
+function statusOf(exp, type) {
+  if (!exp && isSDS(type)) return { k: 'ok', label: 'SDS 長期有效', d: null };
+  if (!exp) return { k: 'none', label: '未設到期日', d: null };
+  const d = diffDays(TODAY, exp), days = +SETTINGS.remind_days || 30;
+  if (d < 0) return { k: 'expired', label: `已過期 ${-d} 天`, d };
+  if (d <= days) return { k: 'soon', label: d === 0 ? '今天到期' : `剩 ${d} 天`, d };
+  return { k: 'ok', label: '有效', d };
+}
+const badge = (exp, type) => { const s = statusOf(exp, type); return `<span class="badge b-${s.k}">${s.label}</span>`; };
+// 品項狀態：沒有任何報告 →「尚無報告」；報告有效但那份報告沒附件 →「缺附件」（過期／快到期照原本顯示，反正要換新報告）
+function itemStatus(it) {
+  if (!it.report_id) return { k: 'missing', label: '尚無報告', d: null };
+  const s = statusOf(it.expiry_date, it.report_type);
+  if (s.k === 'ok' && !it.report_file_count) return { ...s, k: 'nofile', label: '有效・缺附件' };
+  return s;
+}
+const itemBadge = it => { const s = it._s; return `<span class="badge b-${s.k}">${s.label}</span>`; };
+// 上傳前先檢查檔案類型（與伺服器白名單一致），避免報告建好了附件卻傳不上去
+const OK_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'doc', 'docx', 'xls', 'xlsx'];
+const ACCEPT = OK_EXT.map(x => '.' + x).join(',');
+function badFiles(files) {
+  const bad = [...files].filter(f => !OK_EXT.includes((f.name.includes('.') ? f.name.split('.').pop() : '').toLowerCase()));
+  if (bad.length) toast(`不支援的檔案類型：${bad.map(f => f.name).join('、')}（只收 PDF、圖片、Word、Excel）`, 5000);
+  const big = [...files].find(x => x.size > 25 * 1048576);
+  if (big) toast(`「${big.name}」超過 25MB，請先壓縮`, 5000);
+  return bad.length > 0 || !!big;
+}
+const tagsHtml = tags => tags.map(t => `<span class="tag">${esc(t)}</span>`).join('');
+
+/* ---------- 登入 ---------- */
+function showLogin() {
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  (ACCOUNTS && !$('#loginUser').value ? $('#loginUser') : $('#pw')).focus();
+}
+// 問後端用哪種登入：Django 版回 {mode:'accounts'}（同時設定 CSRF cookie），Cloudflare 版沒有這支 API
+async function detectAuthMode() {
+  try {
+    const r = await fetch('api/auth-mode', { credentials: 'same-origin' });
+    ACCOUNTS = r.ok && (await r.json()).mode === 'accounts';
+  } catch { ACCOUNTS = false; }
+  $('#loginUser').classList.toggle('hidden', !ACCOUNTS);
+  $('#loginUser').required = ACCOUNTS;
+  if (ACCOUNTS) $('#loginUser').value = store.get('loginUser') || '';
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  const json = { password: $('#pw').value };
+  if (ACCOUNTS) { json.username = $('#loginUser').value.trim(); store.set('loginUser', json.username); }
+  try { await api('api/login', { method: 'POST', json }); $('#pw').value = ''; await boot(); }
+  catch (err) { $('#loginErr').textContent = err.message; }
+};
+$('#btnLogout').onclick = async () => { await api('api/logout', { method: 'POST' }).catch(() => {}); showLogin(); };
+$('#userName').value = store.get('userName') || '';
+$('#userName').onchange = () => store.set('userName', $('#userName').value.trim());
+
+async function boot() {
+  try {
+    const me = await api('api/me');
+    ROLE = me.role; TODAY = me.today; ME_NAME = (me.user && me.user.name) || '';
+  } catch { return showLogin(); }
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#roleTag').textContent = (ME_NAME ? ME_NAME + '・' : '') + (ROLE === 'edit' ? '編輯權限' : '僅檢視');
+  // 個人帳號登入時，編輯紀錄直接用帳號名稱，不用再填「你的名字」
+  $('#userName').classList.toggle('hidden', !!ME_NAME);
+  document.querySelectorAll('.edit-only').forEach(el => el.classList.toggle('hidden', ROLE !== 'edit'));
+  SETTINGS = await api('api/settings'); loadMaterials();
+  await loadItems();
+}
+
+/* ---------- 清單 ---------- */
+async function loadItems() {
+  ITEMS = await api('api/items');
+  for (const it of ITEMS) { it._s = itemStatus(it); it._tags = splitTags(it.test_items_all); it._other = it.category === OTHER; }
+  const ids = new Set(ITEMS.map(i => i.id));
+  for (const id of [...selected]) if (!ids.has(id)) selected.delete(id);
+  fillOptions(); render();
+}
+const inTab = it => tab === 'other' ? it._other : !it._other;
+function fillOptions() {
+  const zh = (a, b) => a.localeCompare(b, 'zh-Hant');
+  const tabItems = ITEMS.filter(inTab);
+  const count = (arr, f) => { const c = {}; for (const i of arr) for (const v of [].concat(f(i) || [])) if (v) c[v] = (c[v] || 0) + 1; return c; };
+  // 下拉選單：只列目前分頁有的值，並顯示筆數
+  const keep = (sel, counts, first, label = x => x) => {
+    const v = sel.value, keys = Object.keys(counts).sort(zh);
+    sel.innerHTML = `<option value="">${first}</option>` + keys.map(x => `<option value="${esc(x)}">${esc(label(x))}（${counts[x]}）</option>`).join('');
+    sel.value = keys.includes(v) ? v : '';
+  };
+  const supCode = {}; for (const i of ITEMS) if (i.supplier && i.supplier_code && !supCode[i.supplier]) supCode[i.supplier] = i.supplier_code;
+  // 供應商、檢驗項目：可打字的搜尋框＋建議清單（顯示廠編與筆數）
+  const dl = (el, counts, label) => el.innerHTML = Object.keys(counts).sort(zh)
+    .map(x => `<option value="${esc(x)}" label="${esc(label(x) + counts[x] + ' 筆')}"></option>`).join('');
+  dl($('#dlSupFilter'), count(tabItems, i => i.supplier), x => supCode[x] ? supCode[x] + '・' : '');
+  dl($('#dlItemFilter'), count(tabItems, i => i._tags), () => '');
+  { // 物料類別篩選：依清單順序，最後是「未填」（方便採購補填）
+    const sel = $('#fMaterial'), v = sel.value, c = count(tabItems, i => i.material || NO_MAT);
+    const keys = [...MATERIALS.filter(x => c[x]), ...Object.keys(c).filter(x => x !== NO_MAT && !MATERIALS.includes(x)).sort(zh)];
+    sel.innerHTML = '<option value="">全部物料類別</option>' + keys.map(x => `<option value="${esc(x)}">${esc(x)}（${c[x]}）</option>`).join('') +
+      (c[NO_MAT] ? `<option value="${NO_MAT}">（未填）（${c[NO_MAT]}）</option>` : '');
+    sel.value = [...sel.options].some(o => o.value === v) ? v : '';
+    matSelect($('#bMaterial'), '', '設定物料類別…');
+    $('#bMaterial').insertAdjacentHTML('beforeend', '<option value="__clear">（清除物料類別）</option>');
+  }
+  keep($('#fType'), count(tabItems, i => i.report_type), '全部文件類型');
+  keep($('#fCategory'), count(tabItems, i => i.category), '全部分類');
+  const uniq = k => [...new Set(ITEMS.map(i => i[k]).filter(Boolean))].sort(zh);
+  $('#dlSupplier').innerHTML = uniq('supplier').map(x => `<option value="${esc(x)}">`).join('');
+  $('#dlCategory').innerHTML = [...new Set([OTHER, ...uniq('category')])].map(x => `<option value="${esc(x)}">`).join('');
+  const tagNames = [...new Set([...(window.ReportParser ? ReportParser.TEST_ITEM_NAMES : []), ...ITEMS.flatMap(i => i._tags)])];
+  $('#dlTestItems').innerHTML = tagNames.map(x => `<option value="${esc(x)}">`).join('');
+}
+
+function baseFiltered() {
+  const q = $('#q').value.trim().toLowerCase(), cat = $('#fCategory').value;
+  const sup = $('#fSupplier').value.trim().toLowerCase(), ti = $('#fTestItem').value.trim().toLowerCase(), ty = $('#fType').value;
+  const supExact = sup && ITEMS.some(i => (i.supplier || '').toLowerCase() === sup);      // 選了完整名稱 → 只看這家
+  const tiExact = ti && ITEMS.some(i => i._tags.some(t => t.toLowerCase() === ti));
+  const from = $('#fFrom').value, to = $('#fTo').value, arch = $('#fArchived').checked, mat = $('#fMaterial').value;
+  return ITEMS.filter(it => {
+    if (!inTab(it)) return false;
+    if (mat && (mat === NO_MAT ? !!it.material : it.material !== mat)) return false;
+    if (!arch && it.archived) return false;
+    if (sup) {
+      const name = (it.supplier || '').toLowerCase(), code = (it.supplier_code || '').toLowerCase();
+      if (supExact ? name !== sup : !(name.includes(sup) || code.includes(sup))) return false;
+    }
+    if (ti && !it._tags.some(t => tiExact ? t.toLowerCase() === ti : t.toLowerCase().includes(ti))) return false;
+    if (ty && it.report_type !== ty) return false;
+    if (cat && it.category !== cat) return false;
+    if ((from || to) && !it.expiry_date) return false;
+    if (from && it.expiry_date < from) return false;
+    if (to && it.expiry_date > to) return false;
+    if (q && ![it.name, it.code, it.spec, it.note, it.supplier, it.supplier_code, it.material, it.report_title, it.test_items_all].some(v => v && String(v).toLowerCase().includes(q))) return false;
+    return true;
+  });
+}
+
+const ORDER = { expired: 0, soon: 1, missing: 2, nofile: 3, none: 4, ok: 5 };
+function render() {
+  // 分頁
+  const nMain = ITEMS.filter(i => !i._other && !i.archived).length, nOther = ITEMS.filter(i => i._other && !i.archived).length;
+  $('#tabs').innerHTML = [['main', '食材／原料檢驗', nMain], ['other', '其他文件（門市備查）', nOther]]
+    .map(([k, l, n]) => `<button class="tab ${tab === k ? 'on' : ''}" data-tab="${k}">${l}<span class="c">${n}</span></button>`).join('');
+  $('#tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    if (tab === b.dataset.tab) return;
+    tab = b.dataset.tab; store.set('tab', tab); statusFilter = ''; shown = 200; selected.clear();
+    fillOptions(); render();
+  });
+  const base = baseFiltered();
+  const cnt = { all: base.length, expired: 0, soon: 0, ok: 0, nofile: 0, missing: 0, none: 0 };
+  base.forEach(i => cnt[i._s.k]++);
+  const days = +SETTINGS.remind_days || 30;
+  const cards = [['', '全部品項', cnt.all], ['expired', '已過期', cnt.expired], ['soon', `${days} 天內到期`, cnt.soon], ['ok', '有效', cnt.ok],
+    ['nofile', '有效・缺附件', cnt.nofile, '有到期日但沒有檔案'], ['missing', '尚無報告', cnt.missing, '還沒有任何報告'], ['none', '未設到期日', cnt.none]];
+  $('#stats').innerHTML = cards.map(([k, l, n, h]) => `<button class="stat ${k} ${statusFilter === k ? 'active' : ''}" data-s="${k}"${h ? ` title="${h}"` : ''}><div class="n">${n}</div><div class="l">${l}</div></button>`).join('');
+  $('#stats').querySelectorAll('.stat').forEach(b => b.onclick = () => { statusFilter = b.dataset.s; shown = 200; render(); });
+
+  // 全站提醒列（不受篩選影響；其他文件不提醒）
+  const allActive = ITEMS.filter(i => !i.archived && !i._other);
+  const ex = allActive.filter(i => i._s.k === 'expired').length, so = allActive.filter(i => i._s.k === 'soon').length;
+  const gap = allActive.filter(i => i._s.k === 'missing' || i._s.k === 'nofile').length;
+  $('#alertBar').classList.toggle('hidden', !(ex + so));
+  $('#alertBar').innerHTML = `⚠ 目前 <b>${ex}</b> 筆已過期、<b>${so}</b> 筆將於 ${days} 天內到期，請盡快向供應商索取更新報告。` +
+    `<button class="link" id="alertGo">查看</button>` + (gap ? `<span style="opacity:.85">（另有 ${gap} 筆尚無報告或缺附件）</span>` : '');
+  const go = $('#alertGo'); if (go) go.onclick = () => {
+    if (tab !== 'main') { tab = 'main'; store.set('tab', tab); fillOptions(); }
+    statusFilter = ex ? 'expired' : 'soon'; clearFilters(false); render();
+  };
+
+  let list = statusFilter ? base.filter(i => i._s.k === statusFilter) : base;
+  const k = sortKey, dir = sortDesc ? -1 : 1;
+  list = list.slice().sort((a, b) => {
+    let x, y;
+    if (k === 'status' || k === 'expiry_date') {
+      x = a.expiry_date || '9999'; y = b.expiry_date || '9999';
+      if (k === 'status') { x = ORDER[a._s.k] + x; y = ORDER[b._s.k] + y; }
+    } else if (k === 'file_count') { x = a.file_count; y = b.file_count; return (x - y) * dir; }
+    else if (k === 'test_items_all') { x = a._tags.join('、') || '￿'; y = b._tags.join('、') || '￿'; }
+    else { x = a[k] || ''; y = b[k] || ''; }
+    return String(x).localeCompare(String(y), 'zh-Hant') * dir;
+  });
+  document.querySelectorAll('th').forEach(th => { th.classList.toggle('sorted', th.dataset.k === sortKey); th.classList.toggle('desc', th.dataset.k === sortKey && sortDesc); });
+
+  $('#count').textContent = `共 ${list.length} 筆`;
+  $('#empty').classList.toggle('hidden', list.length > 0);
+  const page = list.slice(0, shown);
+  $('#tbody').innerHTML = page.map(it => `
+    <tr data-id="${it.id}" class="${it.archived ? 'archived' : ''}">
+      ${ROLE === 'edit' ? `<td class="c-chk"><input type="checkbox" data-chk="${it.id}" ${selected.has(it.id) ? 'checked' : ''}></td>` : ''}
+      <td class="c-status">${it.archived ? '<span class="badge b-none">已停用</span>' : itemBadge(it)}</td>
+      <td class="code c-code">${esc(it.code)}</td>
+      <td class="c-name">${esc(it.name)}</td>
+      <td class="c-mat">${it.material ? `<span class="mat">${esc(it.material)}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="c-spec muted">${esc(it.spec)}</td>
+      <td class="c-supplier">${esc(it.supplier)}</td>
+      <td class="c-items">${tagsHtml(it._tags)}</td>
+      <td class="c-test">${esc(it.test_date || '')}</td>
+      <td class="c-expiry">${esc(it.expiry_date || '—')}</td>
+      <td class="c-files">${fileCell(it)}</td>
+    </tr>`).join('');
+  $('#btnMore').classList.toggle('hidden', list.length <= shown);
+  $('#btnMore').textContent = `顯示更多（還有 ${list.length - shown} 筆）`;
+  $('#chkAll').checked = page.length > 0 && page.every(i => selected.has(i.id));
+  renderBulk();
+}
+$('#btnMore').onclick = () => { shown += 300; render(); };
+document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
+  if (sortKey === th.dataset.k) sortDesc = !sortDesc; else { sortKey = th.dataset.k; sortDesc = false; }
+  render();
+});
+['#q', '#fSupplier', '#fTestItem', '#fMaterial', '#fType', '#fCategory', '#fFrom', '#fTo', '#fArchived'].forEach(s => $(s).addEventListener('input', () => { shown = 200; render(); }));
+function clearFilters(resetStatus = true) {
+  for (const s of ['#q', '#fSupplier', '#fTestItem', '#fMaterial', '#fType', '#fCategory', '#fFrom', '#fTo']) $(s).value = '';
+  $('#fArchived').checked = false;
+  if (resetStatus) statusFilter = '';
+}
+$('#btnClear').onclick = () => { clearFilters(); render(); };
+
+/* ---------- 勾選批次：停用（隱藏）、移到其他文件 ---------- */
+function renderBulk() {
+  $('#bulkBar').classList.toggle('hidden', ROLE !== 'edit' || !selected.size);
+  $('#selN').textContent = selected.size;
+  $('#bToOther').classList.toggle('hidden', tab === 'other');
+  $('#bToMain').classList.toggle('hidden', tab !== 'other');
+}
+$('#chkAll').onchange = e => {
+  const ids = [...$('#tbody').querySelectorAll('[data-chk]')].map(c => +c.dataset.chk);
+  ids.forEach(id => e.target.checked ? selected.add(id) : selected.delete(id));
+  render();
+};
+async function bulk(set, msg) {
+  const ids = [...selected];
+  if (!ids.length) return;
+  try {
+    await api('api/items/batch', { method: 'POST', json: { ids, set } });
+    selected.clear(); toast(`${msg} ${ids.length} 筆`); await loadItems();
+  } catch (err) { toast(err.message); }
+}
+$('#bArchive').onclick = () => bulk({ archived: 1 }, '已停用（隱藏）');
+$('#bUnarchive').onclick = () => bulk({ archived: 0 }, '已恢復');
+$('#bToOther').onclick = () => bulk({ category: OTHER }, '已移到「其他文件」');
+$('#bToMain').onclick = () => bulk({ category: null }, '已移回食材／原料');
+$('#bClear').onclick = () => { selected.clear(); render(); };
+$('#bMaterial').onchange = e => {
+  const v = e.target.value; e.target.value = '';
+  if (!v) return;
+  if (v === '__clear') return bulk({ material: null }, '已清除物料類別');
+  bulk({ material: v }, `已設為「${v}」`);
+};
+
+$('#tbody').onclick = e => {
+  const chk = e.target.closest('[data-chk]');
+  if (chk) { const id = +chk.dataset.chk; chk.checked ? selected.add(id) : selected.delete(id); return render(); }
+  if (e.target.closest('td.c-chk')) return;
+  if (e.target.closest('a')) return;                       // 開啟／下載連結：交給瀏覽器
+  const fm = e.target.closest('[data-fmenu]');
+  if (fm) return openFileMenu(+fm.dataset.fmenu);
+  const tr = e.target.closest('tr'); if (tr) openItem(+tr.dataset.id);
+};
+
+/* ---------- 附件：直接開啟／下載 ---------- */
+const openBtn = id => `<a class="fbtn" href="api/files/${id}" target="_blank" rel="noopener" title="在新分頁開啟">開啟</a>`;
+const dlBtn = id => `<a class="fbtn" href="api/files/${id}?dl=1" title="下載到電腦">下載</a>`;
+function fileCell(it) {
+  if (!it.file_count) return '<span class="muted">—</span>';
+  if (it.file_count === 1 && it.first_file_id) return openBtn(it.first_file_id) + dlBtn(it.first_file_id);
+  return `<button class="fbtn" data-fmenu="${it.id}">📎 ${it.file_count} 個檔案</button>`;
+}
+async function openFileMenu(itemId) {
+  const it = await api('api/items/' + itemId);
+  const all = it.reports.flatMap(r => r.files);
+  $('#fmTitle').textContent = it.name;
+  $('#fmBody').innerHTML = it.reports.filter(r => r.files.length).map(r => `
+    <div class="fm-rep">${esc(r.report_type || '文件')}${r.title ? '：' + esc(r.title) : ''}　到期 ${esc(r.expiry_date || '—')} ${badge(r.expiry_date, r.report_type)}</div>
+    ${r.files.map(f => `<div class="fm-item"><span class="nm">📄 ${esc(f.filename)} <span class="muted">${(f.size / 1048576).toFixed(1)} MB</span></span>${openBtn(f.id)}${dlBtn(f.id)}</div>`).join('')}`).join('');
+  $('#fmAll').textContent = `全部下載（${all.length} 個）`;
+  $('#fmAll').onclick = async () => {
+    for (const f of all) {   // 逐一觸發下載；瀏覽器第一次可能詢問「允許下載多個檔案」
+      const a = document.createElement('a'); a.href = 'api/files/' + f.id + '?dl=1'; a.download = f.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      await new Promise(r => setTimeout(r, 400));
+    }
+  };
+  $('#fmDetail').onclick = () => { $('#dlgFiles').close(); openItem(itemId); };
+  $('#dlgFiles').showModal();
+}
+
+/* ---------- 匯出 ---------- */
+$('#btnExport').onclick = () => {
+  const list = baseFiltered().filter(i => !statusFilter || i._s.k === statusFilter);
+  const head = ['狀態', '品號', '品名', '規格', '廠編', '供應商', '分類', '物料類別', '文件類型', '檢驗項目', '檢驗日期', '到期日', '剩餘天數', '附件數', '停用', '備註'];
+  const rows = list.map(i => [i._s.label, i.code, i.name, i.spec, i.supplier_code, i.supplier, i.category, i.material, i.report_type, i._tags.join('、'), i.test_date, i.expiry_date, i._s.d ?? '', i.file_count, i.archived ? '是' : '', i.note]);
+  // 品號用 ="..." 包住，Excel 開啟時保留前導零
+  const cell = (v, j) => { v = String(v ?? ''); if ((j === 1 || j === 4) && v) return `="${v.replace(/"/g, '""')}"`; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const csv = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `${tab === 'other' ? '其他文件清單' : '檢驗報告清單'}_${TODAY}.csv`; a.click();
+};
+
+/* ---------- 品項明細 ---------- */
+const itemForm = $('#itemForm');
+async function openItem(id) {
+  currentItem = id ? await api('api/items/' + id) : null;
+  const it = currentItem || {};
+  $('#itemTitle').textContent = id ? it.name : '新增品項';
+  fillCategorySelect(it.category);
+  matSelect($('#itemMaterial'), it.material);
+  for (const el of itemForm.elements) {
+    if (!el.name) continue;
+    if (el.type === 'checkbox') el.checked = !!it[el.name]; else el.value = it[el.name] ?? '';
+    el.disabled = ROLE !== 'edit';
+  }
+  $('#btnSaveItem').textContent = id ? '儲存品項資料' : '建立品項，下一步上傳報告';
+  $('#btnDelItem').classList.toggle('hidden', ROLE !== 'edit' || !id);
+  $('#reportsSec').classList.toggle('hidden', !id);
+  $('#newReportBox').innerHTML = '';
+  renderReports();
+  $('#itemAuditSec').classList.toggle('hidden', ROLE !== 'edit' || !id);
+  if (ROLE === 'edit' && id) api('api/audit?item_id=' + id).then(rows => {
+    $('#itemAudit').innerHTML = rows.length ? rows.map(r => auRow(r)).join('') : '<p class="muted">尚無編輯紀錄（紀錄功能 2026-11-17 起啟用）</p>';
+  }).catch(() => {});
+  if (!$('#dlgItem').open) $('#dlgItem').showModal();
+}
+// 分類下拉：現有分類＋其他文件＋新增分類
+function fillCategorySelect(cur) {
+  const cats = [...new Set([OTHER, ...ITEMS.map(i => i.category).filter(Boolean), cur].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+  const s = $('#itemCategory');
+  s.innerHTML = '<option value="">（未分類／食材原料）</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') +
+    '<option value="__new">＋ 新增分類…</option>';
+  s.value = cur || ''; s.dataset.prev = s.value;
+}
+$('#itemCategory').onchange = e => {
+  const s = e.target;
+  if (s.value !== '__new') { s.dataset.prev = s.value; return; }
+  const n = (prompt('新分類名稱') || '').trim().slice(0, 30);
+  if (!n) { s.value = s.dataset.prev || ''; return; }
+  if (![...s.options].some(o => o.value === n)) s.add(new Option(n, n), s.options.length - 1);
+  s.value = n; s.dataset.prev = n;
+};
+function renderReports() {
+  if (!currentItem) return;
+  const reps = currentItem.reports;
+  $('#reportList').innerHTML = reps.length ? reps.map((r, i) => `
+    <div class="report ${i === 0 ? 'current' : ''}" data-rid="${r.id}">
+      <div class="top">
+        <span class="t">${esc(r.report_type || '文件')}${r.title ? '：' + esc(r.title) : ''}</span>
+        ${i === 0 ? '<span class="badge b-none">目前依據</span>' : ''}
+        ${badge(r.expiry_date, r.report_type)}
+        ${r.files.length ? '' : '<span class="badge b-nofile">缺附件</span>'}
+      </div>
+      ${r.test_items ? `<div class="meta">檢驗項目：${tagsHtml(splitTags(r.test_items))}</div>` : ''}
+      <div class="meta">檢驗日期 ${esc(r.test_date || '—')}　到期日 <b>${esc(r.expiry_date || (isSDS(r.report_type) ? '不設期限' : '—'))}</b>${r.lab ? '　檢驗單位 ' + esc(r.lab) : ''}</div>
+      ${r.note ? `<div class="meta">備註：${esc(r.note)}</div>` : ''}
+      <div class="files">${r.files.map(f => `
+        <div class="file">📄 <a href="api/files/${f.id}" target="_blank" rel="noopener">${esc(f.filename)}</a>
+          <span class="muted">${(f.size / 1048576).toFixed(1)} MB</span>
+          ${openBtn(f.id)}${dlBtn(f.id)}
+          ${ROLE === 'edit' ? `<button class="link danger" data-delfile="${f.id}">移除</button>` : ''}</div>`).join('') || '<span class="muted" style="font-size:13px">尚無附件</span>'}
+      </div>
+      <div class="meta" style="font-size:12px">${r.updated_by ? '更新：' + esc(r.updated_by) + '　' : ''}${esc((r.updated_at || '').slice(0, 16))}</div>
+      ${ROLE === 'edit' ? `<div class="row" style="margin-top:6px">
+        <button data-upload="${r.id}">補上傳附件</button>
+        <button data-editrep="${r.id}">修改</button>
+        <button data-moverep="${r.id}">移到其他品項</button>
+        <button class="danger" data-delrep="${r.id}">刪除此報告</button></div>` : ''}
+    </div>`).join('') : '<p class="muted">尚未上傳任何檢驗報告。</p>';
+}
+
+itemForm.onsubmit = async e => {
+  e.preventDefault();
+  const b = {};
+  for (const el of itemForm.elements) if (el.name) b[el.name] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value.trim();
+  const btn = $('#btnSaveItem'); btn.disabled = true; btn.textContent = '儲存中…';
+  try {
+    if (currentItem) {
+      await api('api/items/' + currentItem.id, { method: 'PUT', json: b });
+      await openItem(currentItem.id);
+      toast(`✅ 已儲存「${b.name}」`);
+      btn.textContent = '✅ 已儲存'; setTimeout(() => { btn.textContent = '儲存品項資料'; }, 2000);
+    }
+    else { const r = await api('api/items', { method: 'POST', json: b }); await openItem(r.id); showReportForm(); toast('✅ 已建立品項，請上傳報告'); }
+    loadItems();
+  } catch (err) { toast('❌ 儲存失敗：' + err.message, 4000); if (currentItem) btn.textContent = '儲存品項資料'; }
+  btn.disabled = false;
+};
+$('#btnDelItem').onclick = async () => {
+  const n = prompt(`確定要刪除「${currentItem.name}」以及所有報告與附件？\n請輸入「刪除」確認`);
+  if (n !== '刪除') return;
+  await api('api/items/' + currentItem.id, { method: 'DELETE' });
+  $('#dlgItem').close(); toast('已刪除'); loadItems();
+};
+$('#btnCloseItem').onclick = () => $('#dlgItem').close();
+$('#btnAddItem').onclick = () => openItem(null);
+
+/* ---------- 自動判讀：把讀到的資料填進表單 ---------- */
+function markAuto(el, v) {
+  if (!el || v == null || v === '') return;
+  if (el.dataset.userEdited) return;               // 使用者改過的欄位不覆蓋
+  el.value = v; el.classList.add('auto');
+  el.oninput = (prev => function (e) { el.classList.remove('auto'); el.dataset.userEdited = 1; if (prev) prev.call(this, e); })(el.oninput);
+}
+function applyAnalysis(f, info, opt = {}) {
+  const months = +SETTINGS.default_valid_months || 12;
+  if (info.type) markAuto(f.report_type, info.type);
+  if (info.title && f.title && !f.title.value) markAuto(f.title, info.title);
+  if (info.test_items && info.test_items.length && f.test_items && !f.test_items.value) markAuto(f.test_items, info.test_items.join('、'));
+  if (info.test_date) markAuto(f.test_date, info.test_date);
+  const exp = info.expiry_date || (info.test_date ? addMonths(info.test_date, months) : null);
+  if (exp && !(opt.expTouched && opt.expTouched()) && !isSDS(f.report_type.value)) markAuto(f.expiry_date, exp);
+  sdsRule(f);
+  if (info.lab) markAuto(f.lab, info.lab);
+  const notes = [info.report_no && '報告編號 ' + info.report_no, info.sample && '樣品 ' + info.sample, info.client && '委託 ' + info.client].filter(Boolean);
+  if (notes.length && !f.note.value) markAuto(f.note, notes.join('；'));
+}
+// SDS 不會過期：文件類型是 SDS 時清空到期日
+function sdsRule(f) {
+  const sds = isSDS(f.report_type.value);
+  if (sds) { f.expiry_date.value = ''; f.expiry_date.classList.remove('auto'); }
+  const h = f.querySelector('.sdsHint'); if (h) h.textContent = sds ? '（SDS 不設期限）' : '';
+}
+function analysisSummary(info) {
+  const parts = [];
+  if (info.textFiles) parts.push(`✅ 已讀取 ${info.textFiles} 份電子文件`);
+  if (info.scanFiles) parts.push(`📷 ${info.scanFiles} 份是掃描檔／圖片，只能從檔名判斷`);
+  const got = [info.test_date && `報告日期 ${info.test_date}（${info.sources.test_date}）`, info.expiry_date && `到期日 ${info.expiry_date}（檔名）`,
+    info.test_items && info.test_items.length && `檢驗項目 ${info.test_items.join('、')}`,
+    info.report_no && `報告編號 ${info.report_no}`, info.lab && `檢驗單位 ${info.lab}`, info.client && `委託 ${info.client}`, info.sample && `樣品 ${info.sample}`].filter(Boolean);
+  let h = parts.join('　') + (got.length ? `<br>讀到：${got.map(esc).join('、')}` : '<br>沒有讀到可用資訊，請手動填寫');
+  if (info.warn_fail) h += '<br><b style="color:var(--red)">⚠ 文件中出現「不合格／不符合」字樣，請確認檢驗結果</b>';
+  return h + '<br><span style="color:var(--orange)">黃色底＝系統自動帶入，可直接修改；改過會變回白底。請核對後再儲存</span>';
+}
+
+/* ---------- 重複上傳檢查 ---------- */
+async function dupCheck(q) { try { return await api('api/files/check', { method: 'POST', json: q }); } catch { return { files: [], report_no: [], same_day: [] }; } }
+function dupHtml(res) {
+  const L = [];
+  const link = (id, name) => `<button type="button" class="link" data-open-item="${id}">${esc(name)}</button>`;
+  const seen = new Set();
+  for (const f of res.files) { const k = 'f' + f.report_id; if (seen.has(k)) continue; seen.add(k);
+    L.push(`📄 <b>同一個檔案已上傳過</b>：「${esc(f.filename)}」在 ${link(f.item_id, f.item_name)}（報告日期 ${esc(f.test_date || '—')}）`); }
+  for (const r of res.report_no) { if (seen.has('f' + r.report_id)) continue;
+    L.push(`🔢 <b>報告編號已存在</b>：${link(r.item_id, r.item_name)}（報告日期 ${esc(r.test_date || '—')}）`); }
+  for (const r of res.same_day) L.push(`📅 <b>這個品項已有同一天的報告</b>：${esc(r.report_type || '')} ${esc(r.title || '')}（${esc(r.test_date)}）`);
+  return L;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open-item]'); if (!b) return;
+  e.preventDefault(); if ($('#dlgUpload').open) $('#dlgUpload').close(); openItem(+b.dataset.openItem);
+});
+
+/* ---------- 上傳報告（先丟檔案，系統建議品項）---------- */
+let upFiles = [], upInfo = null, upItemId = null, upHashes = [], upDupCount = 0, upManualMode = false;
+$('#btnUpload').onclick = () => {
+  upFiles = []; upInfo = null; upItemId = null; upHashes = []; upDupCount = 0; upManualMode = false;
+  $('#upForm').reset();
+  $('#upForm').querySelectorAll('input').forEach(i => { i.classList.remove('auto'); delete i.dataset.userEdited; });
+  sdsRule($('#upForm'));
+  $('#upStep2').classList.add('hidden'); $('#upList').innerHTML = ''; $('#upRead').innerHTML = ''; $('#upDup').innerHTML = '';
+  $('#upSearch').value = '';
+  matSelect($('#upMaterial'), '');
+  $('#dlgUpload').showModal();
+};
+// 手動新增：不附檔案，直接填資料
+$('#upManual').onclick = () => {
+  upManualMode = true; upInfo = { suggestions: [] };
+  const f = $('#upForm');
+  if (!f.test_date.value) { f.test_date.value = TODAY; f.expiry_date.value = addMonths(TODAY, +SETTINGS.default_valid_months || 12); }
+  $('#upRead').innerHTML = '手動填寫模式：先選品項（或建立新品項），再填報告資料。檔案之後可在品項明細「補上傳附件」。';
+  $('#upStep2').classList.remove('hidden'); renderUpItems(); $('#upSearch').focus();
+};
+async function refreshDup() {
+  const f = $('#upForm');
+  if (!upHashes.length && !(upInfo && upInfo.report_no) && typeof upItemId !== 'number') { upDupCount = 0; $('#upDup').innerHTML = ''; return; }
+  const lines = dupHtml(await dupCheck({ hashes: upHashes, report_no: upInfo && upInfo.report_no, item_id: typeof upItemId === 'number' ? upItemId : null, test_date: f.test_date.value }));
+  upDupCount = lines.length;
+  $('#upDup').innerHTML = lines.length ? `<div class="dupbox">⚠ 可能重複上傳，請確認：<br>${lines.join('<br>')}
+    <label><input type="checkbox" id="upDupOk" style="width:auto"> 我已確認，仍要儲存（例如同一份文件涵蓋多個品項）</label></div>` : '';
+}
+$('#upClose').onclick = () => $('#dlgUpload').close();
+{ // 改檢驗日期 → 到期日跟著算（除非到期日被手動改過）
+  const f = $('#upForm');
+  f.test_date.oninput = () => { if (f.test_date.value && !f.expiry_date.dataset.userEdited && !isSDS(f.report_type.value)) f.expiry_date.value = addMonths(f.test_date.value, +SETTINGS.default_valid_months || 12); };
+  f.report_type.addEventListener('input', () => {
+    if (!isSDS(f.report_type.value) && !f.expiry_date.value && f.test_date.value) f.expiry_date.value = addMonths(f.test_date.value, +SETTINGS.default_valid_months || 12);
+    sdsRule(f);
+  });
+  f.test_date.addEventListener('change', () => refreshDup());   // 換日期 → 重查「同品項同一天」
+  f.expiry_date.oninput = () => { f.expiry_date.dataset.userEdited = 1; };
+}
+{
+  const drop = $('#upDrop'), inp = $('#upInput');
+  drop.onclick = () => inp.click();
+  inp.onchange = () => { upAdd([...inp.files]); inp.value = ''; };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upAdd([...e.dataTransfer.files]); };
+}
+async function upAdd(files) {
+  if (badFiles(files)) return;
+  upFiles.push(...files);
+  $('#upList').innerHTML = upFiles.map((x, i) => `<div class="file">📄 ${esc(x.name)} <span class="muted">${(x.size / 1048576).toFixed(1)} MB</span> <button type="button" class="link danger" data-rm="${i}">移除</button></div>`).join('');
+  $('#upRead').textContent = '讀取文件中…';
+  $('#upStep2').classList.remove('hidden');
+  const f = $('#upForm');
+  if (!f.test_date.value) { f.test_date.value = TODAY; f.expiry_date.value = addMonths(TODAY, +SETTINGS.default_valid_months || 12); }
+  try {
+    upInfo = await ReportParser.analyze(upFiles, ITEMS);
+    applyAnalysis(f, upInfo, { expTouched: () => !!f.expiry_date.dataset.userEdited });
+    $('#upRead').innerHTML = analysisSummary(upInfo);
+  } catch (err) { $('#upRead').textContent = '無法讀取文件內容：' + err.message; upInfo = { suggestions: [] }; }
+  upHashes = await Promise.all(upFiles.map(ReportParser.sha256));
+  await refreshDup();
+  if (!f.new_name.value) f.new_name.value = upInfo.sample || upInfo.title || '';
+  if (!f.new_supplier.value) f.new_supplier.value = (upInfo.client || '').replace(/(股份)?有限公司|企業|食品|實業|國際/g, '') || '';
+  renderUpItems();
+}
+$('#upList').onclick = e => {
+  const i = e.target.dataset.rm; if (i == null) return;
+  upFiles.splice(+i, 1);
+  if (!upFiles.length) { upHashes = []; $('#upStep2').classList.add('hidden'); $('#upList').innerHTML = ''; $('#upRead').innerHTML = ''; $('#upDup').innerHTML = ''; return; }
+  upAdd([]);
+};
+function renderUpItems() {
+  const q = $('#upSearch').value.trim().toLowerCase();
+  let list;
+  if (q) list = ITEMS.filter(i => [i.name, i.code, i.supplier, i.supplier_code].some(v => v && String(v).toLowerCase().includes(q))).slice(0, 12).map(it => ({ it }));
+  else list = (upInfo && upInfo.suggestions) || [];
+  $('#upItemsHint').textContent = q ? `搜尋結果（${list.length}）` : (list.length ? '系統建議（依相似度排序）' : '沒有找到相似品項，請搜尋或建立新品項');
+  $('#upItems').innerHTML = list.map(({ it, score }) => `
+    <label class="pick ${upItemId === it.id ? 'on' : ''}">
+      <input type="radio" name="upItem" value="${it.id}" ${upItemId === it.id ? 'checked' : ''}>
+      <span class="nm">${esc(it.name)}<br><span class="muted">${esc([it.code, it.supplier, it.spec].filter(Boolean).join('｜'))}</span></span>
+      ${itemBadge(it)}${score ? `<span class="muted" style="font-size:12px">相似 ${Math.min(99, score)}</span>` : ''}
+    </label>`).join('') + `
+    <label class="pick ${upItemId === 'new' ? 'on' : ''}"><input type="radio" name="upItem" value="new" ${upItemId === 'new' ? 'checked' : ''}><span class="nm"><b>＋ 建立新品項</b></span></label>`;
+  $('#upNew').classList.toggle('hidden', upItemId !== 'new');
+}
+$('#upSearch').oninput = renderUpItems;
+$('#upItems').onchange = e => { upItemId = e.target.value === 'new' ? 'new' : +e.target.value; renderUpItems(); refreshDup(); };
+$('#upForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = $('#upForm');
+  if (!upFiles.length && !upManualMode) return toast('請先選擇檔案');
+  if (!upItemId) return toast('請選擇這份報告屬於哪個品項');
+  if (upItemId === 'new' && !f.new_name.value.trim()) return toast('請填新品項名稱');
+  if (upDupCount && !($('#upDupOk') && $('#upDupOk').checked)) { $('#upDup').scrollIntoView({ block: 'center' }); return toast('偵測到可能重複上傳，請先確認紅色提醒'); }
+  const btn = $('#upSave'); btn.disabled = true;
+  try {
+    let itemId = upItemId;
+    if (itemId === 'new') itemId = (await api('api/items', { method: 'POST', json: { name: f.new_name.value.trim(), supplier: f.new_supplier.value.trim(), material: f.new_material.value } })).id;
+    const b = {}; for (const k of ['report_type', 'title', 'test_items', 'lab', 'test_date', 'expiry_date', 'note']) b[k] = f[k].value.trim();
+    b.test_items = splitTags(b.test_items).join('、');
+    const { id } = await api(`api/items/${itemId}/reports`, { method: 'POST', json: b });
+    for (const [i, file] of upFiles.entries()) { btn.textContent = `上傳中 ${i + 1}/${upFiles.length}…`; await uploadOne(id, file); }
+    $('#dlgUpload').close(); toast('已儲存');
+    await loadItems(); openItem(itemId);
+  } catch (err) { toast(err.message); }
+  btn.disabled = false; btn.textContent = '儲存報告';
+};
+
+/* ---------- 新增 / 修改報告 ---------- */
+$('#btnNewReport').onclick = () => showReportForm();
+function showReportForm(rep) {
+  const r = rep || { report_type: '檢驗報告', test_date: TODAY, expiry_date: addMonths(TODAY, +SETTINGS.default_valid_months || 12) };
+  $('#newReportBox').innerHTML = `
+    <form class="newreport" id="repForm">
+      <div class="grid">
+        <label>文件類型<input name="report_type" list="dlType" value="${esc(r.report_type)}"></label>
+        <label class="span2">文件名稱<input name="title" value="${esc(r.title)}" placeholder="例：114 年第二季農藥殘留檢驗"></label>
+        <label class="span3">檢驗項目（多個用「、」分隔，篩選用）<input name="test_items" list="dlTestItems" value="${esc(r.test_items)}" placeholder="例：農藥殘留、重金屬"></label>
+        <label>檢驗日期<input name="test_date" type="date" value="${esc(r.test_date)}"></label>
+        <label>到期日 <span id="expHint"></span><span class="sdsHint muted"></span><input name="expiry_date" type="date" value="${esc(r.expiry_date)}"></label>
+        <label>檢驗單位<input name="lab" value="${esc(r.lab)}" placeholder="例：SGS"></label>
+        <label class="span3">備註<input name="note" value="${esc(r.note)}"></label>
+        ${rep ? '' : `<div class="span3" style="grid-column:1/-1"><div class="drop" id="drop">把 PDF / 圖片拖到這裡，或點此選擇檔案（可多選）<input type="file" id="fileIn" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.heic,.doc,.docx,.xls,.xlsx"></div><div class="files" id="pending"></div></div>`}
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" type="submit">${rep ? '儲存修改' : '儲存報告'}</button>
+        <button type="button" id="repCancel">取消</button>
+      </div>
+    </form>`;
+  const f = $('#repForm'), months = +SETTINGS.default_valid_months || 12;
+  let expTouched = !!rep;
+  f.expiry_date.oninput = () => expTouched = true;
+  f.test_date.oninput = () => { if (!expTouched && f.test_date.value && !isSDS(f.report_type.value)) f.expiry_date.value = addMonths(f.test_date.value, months); };
+  f.report_type.addEventListener('input', () => {
+    if (!isSDS(f.report_type.value) && !f.expiry_date.value && f.test_date.value) f.expiry_date.value = addMonths(f.test_date.value, months);
+    sdsRule(f);
+  });
+  $('#expHint').textContent = rep ? '' : `（預設 +${months} 個月）`;
+  if (rep && isSDS(rep.report_type)) sdsRule(f);
+  $('#repCancel').onclick = () => $('#newReportBox').innerHTML = '';
+  let pending = [];
+  if (!rep) {
+    const drop = $('#drop'), inp = $('#fileIn');
+    const add = async files => {
+      if (badFiles(files)) return;
+      pending.push(...files);
+      $('#pending').innerHTML = pending.map(x => `<div class="file">📄 ${esc(x.name)} <span class="muted">${(x.size / 1048576).toFixed(1)} MB</span></div>`).join('') + '<div class="muted" id="readHint" style="font-size:13px">讀取文件中…</div>';
+      try {
+        const info = await ReportParser.analyze(pending, null);
+        applyAnalysis(f, info, { expTouched: () => expTouched });
+        const hashes = await Promise.all(pending.map(ReportParser.sha256));
+        const dup = dupHtml(await dupCheck({ hashes, report_no: info.report_no, item_id: currentItem.id, test_date: f.test_date.value }));
+        $('#readHint').innerHTML = analysisSummary(info) + (dup.length ? `<div class="dupbox">⚠ 可能重複上傳<br>${dup.join('<br>')}</div>` : '');
+      } catch (err) { $('#readHint').textContent = '無法讀取文件內容：' + err.message; }
+    };
+    drop.onclick = () => inp.click();
+    inp.onchange = () => add([...inp.files]);
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); add([...e.dataTransfer.files]); };
+  }
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = Object.fromEntries(new FormData(f));
+    b.test_items = splitTags(b.test_items).join('、');
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      if (rep) await api('api/reports/' + rep.id, { method: 'PUT', json: b });
+      else {
+        const { id } = await api(`api/items/${currentItem.id}/reports`, { method: 'POST', json: b });
+        for (const [i, file] of pending.entries()) { btn.textContent = `上傳中 ${i + 1}/${pending.length}…`; await uploadOne(id, file); }
+      }
+      toast('已儲存'); await openItem(currentItem.id); loadItems();
+    } catch (err) { toast(err.message); btn.disabled = false; btn.textContent = '儲存報告'; }
+  };
+  f.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+async function uploadOne(reportId, file) {
+  if (file.size > 25 * 1048576) throw new Error(`「${file.name}」超過 25MB，請先壓縮`);
+  await api(`api/reports/${reportId}/files?name=${encodeURIComponent(file.name)}`, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
+}
+
+$('#reportList').onclick = async e => {
+  const t = e.target;
+  try {
+    if (t.dataset.delfile) {
+      if (!confirm('確定移除這個附件？')) return;
+      await api('api/files/' + t.dataset.delfile, { method: 'DELETE' });
+    } else if (t.dataset.delrep) {
+      if (!confirm('確定刪除這份報告及其附件？')) return;
+      await api('api/reports/' + t.dataset.delrep, { method: 'DELETE' });
+    } else if (t.dataset.editrep) {
+      return showReportForm(currentItem.reports.find(r => r.id === +t.dataset.editrep));
+    } else if (t.dataset.moverep) {
+      return openMove(currentItem.reports.find(r => r.id === +t.dataset.moverep));
+    } else if (t.dataset.upload) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = ACCEPT;
+      inp.onchange = async () => {
+        if (badFiles(inp.files)) return;
+        try { for (const f of inp.files) await uploadOne(+t.dataset.upload, f); toast('已上傳'); await openItem(currentItem.id); loadItems(); }
+        catch (err) { toast(err.message); }
+      };
+      return inp.click();
+    } else return;
+    toast('已刪除'); await openItem(currentItem.id); loadItems();
+  } catch (err) { toast(err.message); }
+};
+
+/* ---------- 報告移到其他品項（整理「待整理」檔案）---------- */
+let moveRep = null;
+function openMove(rep) {
+  moveRep = rep;
+  $('#mvTitle').textContent = `移到其他品項：${rep.title || rep.report_type || '報告'}`;
+  $('#mvSearch').value = ''; renderMove();
+  $('#dlgMove').showModal(); $('#mvSearch').focus();
+}
+function renderMove() {
+  const q = $('#mvSearch').value.trim().toLowerCase();
+  const list = q ? ITEMS.filter(i => i.id !== currentItem.id && [i.name, i.code, i.supplier, i.supplier_code, i.spec].some(v => v && String(v).toLowerCase().includes(q))).slice(0, 30) : [];
+  $('#mvList').innerHTML = !q ? '<p class="muted" style="font-size:13px">輸入品名、品號或供應商搜尋</p>'
+    : list.map(it => `<div class="pick" data-mv="${it.id}"><span class="nm">${esc(it.name)}<br><span class="muted">${esc([it.code, it.supplier, it.spec, it._other ? OTHER : ''].filter(Boolean).join('｜'))}</span></span>${itemBadge(it)}</div>`).join('')
+      || '<p class="muted" style="font-size:13px">找不到符合的品項</p>';
+}
+$('#mvSearch').oninput = renderMove;
+$('#mvClose').onclick = () => $('#dlgMove').close();
+$('#mvList').onclick = async e => {
+  const p = e.target.closest('[data-mv]'); if (!p) return;
+  const target = ITEMS.find(i => i.id === +p.dataset.mv);
+  if (!confirm(`把這份報告（含 ${moveRep.files.length} 個附件）移到「${target.name}」？`)) return;
+  try {
+    await api('api/reports/' + moveRep.id, { method: 'PUT', json: { item_id: target.id } });
+    $('#dlgMove').close();
+    const left = currentItem.reports.length - 1;
+    toast(left ? '已移動' : '已移動；原品項已沒有報告，若是「待整理」項目可按「刪除品項」');
+    await loadItems(); await openItem(left ? currentItem.id : target.id);
+  } catch (err) { toast(err.message); }
+};
+
+/* ---------- 編輯紀錄 ---------- */
+const twTime = s => { const t = new Date(String(s).replace(' ', 'T') + 'Z'); t.setUTCHours(t.getUTCHours() + 8); return t.toISOString().slice(0, 16).replace('T', ' '); };
+function auRow(r, withItem) {
+  const item = withItem && r.item_name ? (r.item_id && ITEMS.some(i => i.id === r.item_id)
+    ? `<button class="link" data-open-item="${r.item_id}">${esc(r.item_name)}</button>：` : `<b>${esc(r.item_name)}</b>：`) : '';
+  return `<div class="au"><span class="t">${esc(twTime(r.at))}</span><span class="u">${esc(r.user || '（未填名字）')}</span>
+    <span class="a"><span class="badge ${/刪除|移除/.test(r.action) ? 'b-expired' : /新增|上傳|移入/.test(r.action) ? 'b-ok' : 'b-none'}">${esc(r.action)}</span></span>
+    <span class="d">${item}${esc(r.detail || '')}</span></div>`;
+}
+let AUDIT = [];
+function renderAudit() {
+  const q = $('#auSearch').value.trim().toLowerCase(), a = $('#auAction').value;
+  const list = AUDIT.filter(r => (!a || r.action === a) && (!q || [r.user, r.item_name, r.detail, r.action].some(v => v && v.toLowerCase().includes(q))));
+  $('#auCount').textContent = `共 ${list.length} 筆（最近 500 筆，時間為台灣時間）`;
+  $('#auList').innerHTML = list.map(r => auRow(r, true)).join('') || '<p class="muted">沒有紀錄</p>';
+}
+$('#btnAudit').onclick = async () => {
+  AUDIT = await api('api/audit');
+  const acts = [...new Set(AUDIT.map(r => r.action))];
+  $('#auAction').innerHTML = '<option value="">全部動作</option>' + acts.map(x => `<option>${esc(x)}</option>`).join('');
+  $('#auSearch').value = ''; renderAudit(); $('#dlgAudit').showModal();
+};
+$('#auSearch').oninput = renderAudit; $('#auAction').onchange = renderAudit;
+$('#auClose').onclick = () => $('#dlgAudit').close();
+$('#auExport').onclick = () => {
+  const cell = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const csv = '﻿' + [['時間(台灣)', '人員', '動作', '品項', '內容'], ...AUDIT.map(r => [twTime(r.at), r.user, r.action, r.item_name, r.detail])].map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `編輯紀錄_${TODAY}.csv`; a.click();
+};
+
+/* ---------- 物料類別清單維護 ---------- */
+let matRows = [], matDeleted = [];
+const matUse = name => ITEMS.filter(i => i.material === name).length;
+function renderMat() {
+  $('#matList').innerHTML = matRows.map((r, i) => `
+    <div class="mrow" data-i="${i}">
+      <input value="${esc(r.name)}" maxlength="20" data-name="${i}">
+      <span class="n">${r.orig ? matUse(r.orig) + ' 個品項' : '新增'}</span>
+      <button type="button" data-up="${i}" title="往上" ${i ? '' : 'disabled'}>↑</button>
+      <button type="button" data-down="${i}" title="往下" ${i < matRows.length - 1 ? '' : 'disabled'}>↓</button>
+      <button type="button" class="danger" data-del="${i}">刪除</button>
+    </div>`).join('') || '<p class="muted">清單是空的，請新增類別</p>';
+  $('#matMsg').textContent = '';
+}
+$('#btnMaterials').onclick = () => {
+  matRows = MATERIALS.map(n => ({ orig: n, name: n })); matDeleted = [];
+  $('#matNew').value = ''; renderMat(); $('#dlgMat').showModal();
+};
+$('#matClose').onclick = () => $('#dlgMat').close();
+$('#matList').oninput = e => { const i = e.target.dataset.name; if (i != null) matRows[+i].name = e.target.value; };
+$('#matList').onclick = e => {
+  const d = e.target.dataset;
+  if (d.up) { const i = +d.up; [matRows[i - 1], matRows[i]] = [matRows[i], matRows[i - 1]]; }
+  else if (d.down) { const i = +d.down; [matRows[i + 1], matRows[i]] = [matRows[i], matRows[i + 1]]; }
+  else if (d.del) { const [r] = matRows.splice(+d.del, 1); if (r.orig) matDeleted.push(r.orig); }
+  else return;
+  renderMat();
+};
+function matAdd() {
+  const n = $('#matNew').value.trim().slice(0, 20);
+  if (!n) return;
+  if (matRows.some(r => r.name.trim() === n)) return toast(`「${n}」已經在清單裡`);
+  matRows.push({ orig: null, name: n }); $('#matNew').value = ''; renderMat();
+  $('#matList').scrollTop = $('#matList').scrollHeight; $('#matNew').focus();
+}
+$('#matAdd').onclick = matAdd;
+$('#matNew').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); matAdd(); } };
+$('#matSave').onclick = async () => {
+  const names = matRows.map(r => r.name.trim());
+  if (names.some(n => !n)) return toast('類別名稱不可空白');
+  const dup = names.find((n, i) => names.indexOf(n) !== i);
+  if (dup) return toast(`「${dup}」重複了`);
+  if (!names.length) return toast('至少要保留一個類別');
+  const renames = Object.fromEntries(matRows.filter(r => r.orig && r.orig !== r.name.trim()).map(r => [r.orig, r.name.trim()]));
+  const used = matDeleted.map(n => [n, matUse(n)]).filter(([, c]) => c);
+  if (used.length && !confirm(`以下類別還有品項在用，刪除後這些品項的物料類別會變成「未填」：\n${used.map(([n, c]) => `・${n}（${c} 個品項）`).join('\n')}\n\n確定要儲存嗎？`)) return;
+  const btn = $('#matSave'); btn.disabled = true;
+  try {
+    await api('api/materials', { method: 'PUT', json: { types: names, renames } });
+    SETTINGS = await api('api/settings'); loadMaterials();
+    $('#dlgMat').close(); toast('✅ 物料類別已更新'); await loadItems();
+  } catch (err) { $('#matMsg').textContent = '❌ ' + err.message; }
+  btn.disabled = false;
+};
+
+/* ---------- 設定 ---------- */
+const sf = $('#settingsForm');
+$('#btnSettings').onclick = async () => {
+  SETTINGS = await api('api/settings');
+  sf.mail_to.value = SETTINGS.mail_to || ''; sf.remind_days.value = SETTINGS.remind_days;
+  sf.default_valid_months.value = SETTINGS.default_valid_months; sf.mail_weekday.value = SETTINGS.mail_weekday;
+  sf.mail_enabled.checked = SETTINGS.mail_enabled === '1';
+  $('#mailStatus').textContent = SETTINGS.mail_configured ? '' : '⚠ 寄信服務尚未設定（見操作手冊）';
+  loadLog(); $('#dlgSettings').showModal();
+};
+async function loadLog() {
+  const log = await api('api/notify/log');
+  $('#mailLog').innerHTML = log.map(l => { let r = {}; try { r = JSON.parse(l.result) } catch {}
+    return `<div>${esc(l.sent_at)} UTC｜${l.trigger === 'cron' ? '排程' : '手動'}｜${l.count} 筆｜${r.ok ? (r.skipped ? esc(r.skipped) : '✅ 已寄出') : '❌ ' + esc(r.error)}</div>`; }).join('') || '尚無紀錄';
+}
+sf.onsubmit = async e => {
+  e.preventDefault();
+  await api('api/settings', { method: 'PUT', json: { mail_to: sf.mail_to.value.trim(), remind_days: sf.remind_days.value, default_valid_months: sf.default_valid_months.value, mail_weekday: sf.mail_weekday.value, mail_enabled: sf.mail_enabled.checked ? '1' : '0' } });
+  SETTINGS = await api('api/settings'); loadMaterials(); toast('設定已儲存'); loadItems();
+};
+$('#btnTestMail').onclick = async () => {
+  $('#mailStatus').textContent = '寄送中…';
+  try { const r = await api('api/notify/test', { method: 'POST' }); $('#mailStatus').textContent = r.ok ? `✅ 已寄出（${r.items} 筆）` : '❌ ' + r.error; }
+  catch (err) { $('#mailStatus').textContent = '❌ ' + err.message; }
+  loadLog();
+};
+$('#btnCloseSettings').onclick = () => $('#dlgSettings').close();
+$('#fmClose').onclick = () => $('#dlgFiles').close();
+
+detectAuthMode().then(boot);
+</script>
+</body>
+</html>
